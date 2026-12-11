@@ -144,7 +144,7 @@ Notes:
 
 - needs HTTPS (localhost is fine for development)
 - Android Chrome, desktop Chrome, Edge and Firefox work in a normal tab. On iPhone (iOS 16.4+) the app has to be added to the Home Screen first and opened from there
-- signing out turns alerts off for that device, and a password reset turns them off on every device
+- signing out or resetting the password turns alerts off on every device
 - the service worker is `client/public/sw.js`. It only shows alerts, nothing is cached offline
 - don't change the keys once people have turned alerts on, or they'll have to turn them on again
 
@@ -155,7 +155,7 @@ From Excel use File > Save As > CSV. Column names are matched loosely ("Expiry D
 - **Sales:** date, product name or barcode, quantity, and bill number if there is one. Each row is sold from the batch that expires first, skipping batches already past their date. Rows that were imported before are skipped, so overlapping exports are fine.
 - **Products:** name, category, barcode, cost price, MRP, batch, quantity, expiry. A row for a product that already exists adds a new batch to it.
 
-"Check file" runs the whole import and then rolls it back, so you see exactly what would happen. Rows with problems are listed and left out, the rest go in when you press Import.
+"Check file" runs the whole import and then rolls it back, so you see exactly what would happen. Rows with problems are listed and left out, the rest go in when you press Import. Imports for one shop run one at a time, so two uploads of the same file at the same moment still only count once.
 
 ## Database changes
 
@@ -179,7 +179,7 @@ Tests run against an in-memory SQLite database with the real migrations, so they
 
 ## API
 
-Everything except register, login, forgot/reset password and viewing an invite needs `Authorization: Bearer <token>`.
+Everything except register, login, forgot/reset password and viewing an invite needs `Authorization: Bearer <token>`. The token holds the account's `tokenVersion`; signing out or resetting the password raises it, so every older token stops working on every device.
 
 | Method | Path | |
 | --- | --- | --- |
@@ -188,6 +188,7 @@ Everything except register, login, forgot/reset password and viewing an invite n
 | POST | `/api/auth/forgot-password` | email a reset link |
 | POST | `/api/auth/reset-password` | set new password with the token from the link |
 | GET | `/api/auth/me` | current user |
+| POST | `/api/auth/logout` | sign out on every device (old tokens stop working) |
 | GET | `/api/invites/:token` | invite details, no sign in needed |
 | POST | `/api/invites/accept` | join the shop |
 | GET | `/api/notifications` | latest notifications |

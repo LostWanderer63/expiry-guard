@@ -183,6 +183,22 @@ test('product CSV adds new products and batches, and reports bad rows', async ()
   assert.equal(list.body.products[0].nextExpiry, '2027-08-31');
 });
 
+test('logout makes the old token stop working on every device', async () => {
+  const person = await makeUser('Leaver');
+  const login = await api().post('/api/auth/login').send({ email: person.email, password: PASSWORD });
+  const otherDevice = { Authorization: `Bearer ${login.body.token}` };
+  await api().post('/api/push/subscribe').set(person.auth).send({ endpoint: 'https://fcm.googleapis.com/fcm/send/leaver', keys: { p256dh: 'p', auth: 'a' } });
+
+  const out = await api().post('/api/auth/logout').set(person.auth);
+  assert.equal(out.status, 204);
+  assert.equal((await api().get('/api/auth/me').set(person.auth)).status, 401);
+  assert.equal((await api().get('/api/auth/me').set(otherDevice)).status, 401);
+  assert.equal(await PushSubscription.count({ where: { userId: person.user.id } }), 0);
+
+  const again = await api().post('/api/auth/login').send({ email: person.email, password: PASSWORD });
+  assert.equal((await api().get('/api/auth/me').set('Authorization', `Bearer ${again.body.token}`)).status, 200);
+});
+
 test('forgot password emails a link that works once and logs out old sessions', async () => {
   const person = await makeUser('Forgetful');
   await api().post('/api/push/subscribe').set(person.auth).send({ endpoint: 'https://fcm.googleapis.com/fcm/send/forgetful', keys: { p256dh: 'p', auth: 'a' } });

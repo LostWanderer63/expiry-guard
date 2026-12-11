@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { ValidationError } = require('sequelize');
-const { sequelize, StockAction } = require('../models');
+const { sequelize, Store, StockAction } = require('../models');
 const { addStock, findProduct, sellOldestFirst } = require('../services/stock');
 const { readCsv, column, cleanNumber } = require('../util/csv');
 const { parseDate, toDateOnly } = require('../util/dates');
@@ -24,6 +24,10 @@ async function runImport(req, res, handleRow) {
   const transaction = await sequelize.transaction();
 
   try {
+    // imports for one shop take turns: a second upload of the same file waits
+    // here, then finds the first one's fingerprints and skips those rows
+    await Store.findByPk(req.store.id, { lock: transaction.LOCK.UPDATE, transaction });
+
     for (let i = 0; i < rows.length; i++) {
       const rowNumber = i + 2; // row 1 is the header
       try {

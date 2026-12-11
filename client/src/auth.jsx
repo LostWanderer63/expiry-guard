@@ -37,6 +37,8 @@ export function AuthProvider({ children }) {
   async function signOut() {
     // the next person on this device shouldn't get this person's alerts
     await turnOffPush().catch(() => {});
+    // ends the session on the server too, so a copied token stops working
+    await api('/auth/logout', { method: 'POST' }).catch(() => {});
     clearToken();
     localStorage.removeItem('expiryguard.store');
     setUser(null);

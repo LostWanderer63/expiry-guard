@@ -103,4 +103,12 @@ async function resetPassword(req, res) {
   res.json({ message: 'Password changed. Sign in with your new password.' });
 }
 
-module.exports = { register, login, me, forgotPassword, resetPassword };
+// every token carries the tokenVersion it was made with, so raising it makes all
+// of this account's tokens fail in requireAuth: signed out on every device
+async function logout(req, res) {
+  await req.user.increment('tokenVersion');
+  await PushSubscription.destroy({ where: { userId: req.user.id } });
+  res.status(204).end();
+}
+
+module.exports = { register, login, me, logout, forgotPassword, resetPassword };

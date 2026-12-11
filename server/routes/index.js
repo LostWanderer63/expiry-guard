@@ -51,6 +51,7 @@ router.get('/invites/:token', team.showInvite);
 router.use(requireAuth);
 
 router.get('/auth/me', auth.me);
+router.post('/auth/logout', auth.logout);
 router.post('/invites/accept', team.acceptInvite);
 
 router.get('/notifications', notifications.list);

@@ -20,7 +20,7 @@ async function requireAuth(req, res, next) {
     throw new HttpError(401, 'Your session has expired. Sign in again.');
   }
 
-  // tokenVersion changes when the password is reset, which logs out old sessions
+  // tokenVersion goes up on sign out and password reset, which ends old sessions
   const user = await User.findByPk(payload.sub);
   if (!user || user.tokenVersion !== (payload.v || 0)) {
     throw new HttpError(401, 'Your session has expired. Sign in again.');
