@@ -61,6 +61,15 @@ Demo login after seeding: `demo@expiryguard.local` / `demo12345`
 
 The rest of `.env` is optional. Without an email setup, emails are printed in the server console instead. `GEMINI_API_KEY` turns on the label scan and daily plan. WhatsApp and push alerts need their own keys, the comments in `.env.example` explain each one.
 
+## How to use
+
+1. Sign up. Your first shop is created with the account.
+2. Add stock on **Add stock** (scan the barcode or a label photo), or upload a products CSV on **Import**.
+3. Open **Today** to see what's past its date, what's expiring soon, and the suggested discounts.
+4. Record sales on **Sell**. The oldest batch is used first.
+5. Check **Reports** for losses, and turn on email, WhatsApp or push alerts in **Notifications**.
+6. Invite staff from **Shops and team**.
+
 ## Tests
 
 ```bash
@@ -115,3 +124,7 @@ The live version runs on an AWS EC2 instance: MySQL on the same machine, the API
 ## To do
 
 - Discounts in the sales CSV import
+
+## Author
+
+GitHub: [LostWanderer63](https://github.com/LostWanderer63)
